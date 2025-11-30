@@ -69,20 +69,6 @@ mod post {
 mod get {
     use super::*;
 
-    pub async fn login(
-        messages: Messages,
-        Query(NextUrl { next }): Query<NextUrl>,
-    ) -> Html<String> {
-        Html(
-            LoginTemplate {
-                messages: messages.into_iter().collect(),
-                next,
-            }
-            .render()
-            .unwrap(),
-        )
-    }
-
     pub async fn logout(mut auth_session: AuthSession) -> impl IntoResponse {
         match auth_session.logout().await {
             Ok(_) => Redirect::to("/login").into_response(),

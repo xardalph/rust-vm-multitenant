@@ -113,9 +113,8 @@ impl App {
     }
 
     pub async fn serve(self) -> Result<(), Box<dyn std::error::Error>> {
-        let static_dir = ServeDir::new("static")
-            .append_index_html_on_directories(true)
-            .not_found_service(ServeFile::new("static/index.html"));
+        let static_dir =
+            ServeDir::new("static").not_found_service(ServeFile::new("static/index.html"));
 
         let app = protected::router()
             .merge(auth::router())

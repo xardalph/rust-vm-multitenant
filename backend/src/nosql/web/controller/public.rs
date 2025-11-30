@@ -17,19 +17,5 @@ use super::super::super::{
 };
 
 pub fn router() -> Router<App> {
-    Router::new()
-        .route("/", get(|| async { Redirect::permanent("/index.html") }))
-        .route("/public2", get(self::get::test2))
-}
-
-mod get {
-    use super::super::super::super::users::AuthSession;
-    use super::*;
-
-    pub async fn test() -> impl IntoResponse {
-        "html message".into_response()
-    }
-    pub async fn test2(auth_session: AuthSession, messages: Messages) -> impl IntoResponse {
-        "html message from page 2".into_response()
-    }
+    Router::new().route("/", get(|| async { Redirect::permanent("/dashboard") }))
 }
