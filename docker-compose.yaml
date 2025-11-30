@@ -127,20 +127,8 @@ services:
       - postgres
       - vminsert-1
       - vminsert-2
-    expose:
-      - "3000"
-    networks:
-      - nosql-network
-
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
     ports:
       - "3000:3000"
-    depends_on:
-      - backend
-    restart: unless-stopped
     networks:
       - nosql-network
 

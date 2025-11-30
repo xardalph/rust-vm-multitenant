@@ -32,7 +32,7 @@ RUN apt update && apt install iputils-ping nmap -y
 
 # copy the executable we need in the debian small image, to avoid having all rust deps (2GB) in final image.
 COPY --from=rust-builder /usr/local/cargo/bin/server .
-COPY --from=client-builder /client-builder/ ./static
+COPY --from=client-builder /client-builder/build/ ./static
 
 
 EXPOSE 3000

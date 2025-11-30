@@ -25,7 +25,6 @@ struct ProtectedTemplate<'a> {
 
 pub fn router() -> Router<App> {
     Router::new()
-        .route("/", get(self::get::protected))
         .route("/agent", get(self::agent::get).post(self::agent::post))
         .route(
             "/agent/{name}",

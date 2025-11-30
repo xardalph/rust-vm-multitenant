@@ -18,7 +18,7 @@ use super::super::super::{
 
 pub fn router() -> Router<App> {
     Router::new()
-        .route("/public", get(self::get::test))
+        .route("/", get(|| async { Redirect::permanent("/index.html") }))
         .route("/public2", get(self::get::test2))
 }
 

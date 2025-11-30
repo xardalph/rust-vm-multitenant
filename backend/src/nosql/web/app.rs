@@ -113,7 +113,7 @@ impl App {
     }
 
     pub async fn serve(self) -> Result<(), Box<dyn std::error::Error>> {
-        let static_dir = ServeDir::new("static");
+        let static_dir = ServeDir::new("static").append_index_html_on_directories(true);
 
         let app = protected::router()
             .merge(auth::router())
@@ -121,8 +121,8 @@ impl App {
                 self.db.clone(),
                 check_api_token_against_agent_table,
             )))
-            .nest_service("/pub", static_dir)
             .merge(public::router())
+            .fallback_service(static_dir)
             .layer(MessagesManagerLayer)
             .layer(get_auth_layer(self.db.clone(), self.redis.clone()).await)
             .with_state(self.clone());
