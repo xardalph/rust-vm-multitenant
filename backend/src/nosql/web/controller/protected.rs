@@ -81,7 +81,6 @@ mod victoria_api {
                 error!("http error on VM query : {:?}", &e);
                 return Err(StatusCode::INTERNAL_SERVER_ERROR);
             })?;
-        error!("VM response : {:#?}", &res);
 
         return Ok((res.status(), res.bytes().await.unwrap()));
     }

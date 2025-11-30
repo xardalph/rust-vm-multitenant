@@ -20,6 +20,7 @@ use std::clone;
 use std::sync::Arc;
 use time::Duration;
 use tokio::{signal, task::AbortHandle};
+use tower_http::services::ServeDir;
 use tower_sessions::cookie::Key;
 use tower_sessions::{Expiry, SessionManagerLayer};
 use tower_sessions_redis_store::{RedisStore, fred::prelude::*};
@@ -112,12 +113,15 @@ impl App {
     }
 
     pub async fn serve(self) -> Result<(), Box<dyn std::error::Error>> {
+        let static_dir = ServeDir::new("static");
+
         let app = protected::router()
             .merge(auth::router())
             .merge(victoria_api::router().layer(middleware::from_fn_with_state(
                 self.db.clone(),
                 check_api_token_against_agent_table,
             )))
+            .nest_service("/pub", static_dir)
             .merge(public::router())
             .layer(MessagesManagerLayer)
             .layer(get_auth_layer(self.db.clone(), self.redis.clone()).await)
