@@ -31,7 +31,6 @@ pub struct NextUrl {
 pub fn router() -> Router<App> {
     Router::new()
         .route("/login", post(self::post::login))
-        .route("/login", get(self::get::login))
         .route("/logout", get(self::get::logout))
 }
 

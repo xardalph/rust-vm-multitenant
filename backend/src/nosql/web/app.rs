@@ -20,7 +20,7 @@ use std::clone;
 use std::sync::Arc;
 use time::Duration;
 use tokio::{signal, task::AbortHandle};
-use tower_http::services::ServeDir;
+use tower_http::services::{ServeDir, ServeFile};
 use tower_sessions::cookie::Key;
 use tower_sessions::{Expiry, SessionManagerLayer};
 use tower_sessions_redis_store::{RedisStore, fred::prelude::*};
@@ -113,7 +113,9 @@ impl App {
     }
 
     pub async fn serve(self) -> Result<(), Box<dyn std::error::Error>> {
-        let static_dir = ServeDir::new("static").append_index_html_on_directories(true);
+        let static_dir = ServeDir::new("static")
+            .append_index_html_on_directories(true)
+            .not_found_service(ServeFile::new("static/index.html"));
 
         let app = protected::router()
             .merge(auth::router())

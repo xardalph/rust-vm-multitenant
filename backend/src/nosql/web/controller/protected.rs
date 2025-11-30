@@ -16,13 +16,6 @@ use axum::{
 use axum_messages::{Message, Messages};
 use sqlx::Pool as sqlxPool;
 
-#[derive(Template)]
-#[template(path = "protected.html")]
-struct ProtectedTemplate<'a> {
-    messages: Vec<Message>,
-    username: &'a str,
-}
-
 pub fn router() -> Router<App> {
     Router::new()
         .route("/agent", get(self::agent::get).post(self::agent::post))
@@ -37,11 +30,15 @@ pub fn router() -> Router<App> {
         )
 }
 mod victoria_api {
-    use axum::extract::{self, Request};
+    use axum::{
+        extract::{self, Request},
+        response::Response,
+    };
     use axum_login::tracing::{debug, error, info};
+    use axum_openapi3::utoipa::openapi::info;
     use docker_api::models::TaskStatusInlineItemContainerStatusInlineItem;
     use http::HeaderMap;
-    use reqwest::RequestBuilder;
+    use reqwest::{Body, RequestBuilder};
 
     use crate::nosql::{
         model::{Agent, VictoriaMetric},
@@ -58,7 +55,7 @@ mod victoria_api {
         State(db): State<sqlxPool<sqlx::Postgres>>,
         Path(path): Path<String>,
         headers: HeaderMap,
-    ) -> Result<(http::StatusCode, Bytes), http::StatusCode> {
+    ) -> Result<Response<Body>, http::StatusCode> {
         let url = format!(
             "{}/select/{}/prometheus/api/v1/{}",
             vm_url.url,
@@ -67,10 +64,10 @@ mod victoria_api {
         );
         let mut req = client.get(url);
         for (k, v) in headers {
-            if k.is_none() {
-                continue;
+            match k {
+                None => continue,
+                Some(key) => req = req.header(key, v),
             }
-            req = req.header(k.unwrap(), v);
         }
 
         let res = req
@@ -81,7 +78,7 @@ mod victoria_api {
                 return Err(StatusCode::INTERNAL_SERVER_ERROR);
             })?;
 
-        return Ok((res.status(), res.bytes().await.unwrap()));
+        return Ok(res.into());
     }
     pub async fn post(
         user: CurrentUser,
@@ -91,7 +88,7 @@ mod victoria_api {
         Path(path): Path<String>,
         headers: HeaderMap,
         body: Bytes,
-    ) -> Result<(http::StatusCode, Bytes), http::StatusCode> {
+    ) -> Result<Response<Body>, http::StatusCode> {
         let url = format!(
             "{}/select/{}/prometheus/api/v1/{}",
             vm_url.url,
@@ -100,10 +97,10 @@ mod victoria_api {
         );
         let mut req = client.post(url).body(body);
         for (k, v) in headers {
-            if k.is_none() {
-                continue;
+            match k {
+                None => continue,
+                Some(key) => req = req.header(key, v),
             }
-            req = req.header(k.unwrap(), v);
         }
 
         let res = req
@@ -113,9 +110,7 @@ mod victoria_api {
                 error!("http error on VM query : {:?}", &e);
                 return Err(StatusCode::INTERNAL_SERVER_ERROR);
             })?;
-        error!("VM response : {:#?}", &res);
-
-        return Ok((res.status(), res.bytes().await.unwrap()));
+        return Ok(res.into());
     }
 }
 mod agent {
@@ -253,26 +248,6 @@ mod agent {
                 // Other SQL or unexpected error
                 Err(e.into())
             }
-        }
-    }
-}
-mod get {
-
-    use super::*;
-
-    pub async fn protected(auth_session: AuthSession, messages: Messages) -> impl IntoResponse {
-        match auth_session.user {
-            Some(user) => Html(
-                ProtectedTemplate {
-                    messages: messages.into_iter().collect(),
-                    username: &user.username,
-                }
-                .render()
-                .unwrap(),
-            )
-            .into_response(),
-
-            None => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
         }
     }
 }
