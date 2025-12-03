@@ -194,7 +194,6 @@ impl Agent {
 
     async fn automatic_refresh(self: Arc<Self>) {
         let refresh_interval = std::time::Duration::from_secs(3);
-
         loop {
             tokio::time::sleep(refresh_interval).await;
             if let Err(e) = self.refresh_containers().await {
@@ -219,10 +218,10 @@ impl Agent {
                 previous_stats.replace(stats);
             }
 
-            {
-                let mut container_lock = container.write().await;
-                container_lock.reinspect().await?;
-            }
+            // {
+            //     let mut container_lock = container.write().await;
+            //     container_lock.reinspect().await?;
+            // }
         }
 
         Ok(())
@@ -338,12 +337,18 @@ impl Agent {
             }
         }
 
-        error!("Shutting down, waiting for tasks to finish...");
+        error!(
+            "Shutting down, waiting for tasks to finish... : {:#?}",
+            handles
+        );
 
         for handle in &handles {
             handle.abort();
+            info!("Task {} aborted", handle.id());
         }
-
+        info!("All tasks aborted");
         futures::future::join_all(handles).await;
+
+        error!("All tasks finished, exiting.");
     }
 }

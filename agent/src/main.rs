@@ -3,6 +3,7 @@ mod container;
 
 use anyhow::Result;
 use clap::Parser;
+use tokio::time::sleep;
 use tracing::error;
 use tracing_subscriber::EnvFilter;
 use tracing_subscriber::layer::SubscriberExt;
@@ -26,7 +27,12 @@ pub struct Opts {
     apikey: String,
 
     /// Regex to exclude containers.
-    #[arg(short = 'e', long = "exclude", env = "EXCLUDE_CONTAINER_STATE")]
+    #[arg(
+        short = 'e',
+        long = "exclude",
+        env = "EXCLUDE_CONTAINER_STATE",
+        default_value = "dead|exited|created"
+    )]
     exclude: Option<String>,
 }
 
@@ -44,7 +50,6 @@ async fn main() -> Result<()> {
     let agent = Agent::start(opts).await?;
 
     shutdown_signal().await;
-
     agent.shutdown().await;
 
     Ok(())
