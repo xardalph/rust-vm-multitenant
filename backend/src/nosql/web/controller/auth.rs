@@ -13,9 +13,6 @@ use sqlx::{AnyPool, Pool};
 use super::super::super::users::{AuthSession, Credentials};
 use super::super::super::web::App;
 
-#[derive(Template)]
-#[template(path = "login.html")]
-
 pub struct LoginTemplate {
     messages: Vec<Message>,
     next: Option<String>,
