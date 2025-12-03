@@ -132,10 +132,8 @@ impl App {
 
         // Ensure we use a shutdown signal to abort the deletion task.
         axum::serve(listener, app.into_make_service())
-            //.with_graceful_shutdown(shutdown_signal(deletion_task.abort_handle()))
+            .with_graceful_shutdown(shutdown_signal())
             .await?;
-
-        //deletion_task.await??;
 
         Ok(())
     }
@@ -163,7 +161,7 @@ pub async fn get_auth_layer(
     return AuthManagerLayerBuilder::new(user_backend, session_layer.clone()).build();
 }
 
-async fn shutdown_signal(deletion_task_abort_handle: AbortHandle) {
+pub async fn shutdown_signal() {
     let ctrl_c = async {
         signal::ctrl_c()
             .await
@@ -182,7 +180,7 @@ async fn shutdown_signal(deletion_task_abort_handle: AbortHandle) {
     let terminate = std::future::pending::<()>();
 
     tokio::select! {
-        _ = ctrl_c => { deletion_task_abort_handle.abort() },
-        _ = terminate => { deletion_task_abort_handle.abort() },
+        _ = ctrl_c => { },
+        _ = terminate => { },
     }
 }
